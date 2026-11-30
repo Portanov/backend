@@ -18,7 +18,7 @@ exports.register = async (req, res) => {
           password: hashedPassword,
         },
       ])
-      .select();
+      .select("id,name,lastname,email");
 
     if (error) {
       return res.status(400).json(error);

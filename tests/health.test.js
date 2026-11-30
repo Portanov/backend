@@ -8,6 +8,6 @@ describe("Health API", () => {
     expect(response.statusCode).toBe(200);
     expect(response.body.status).toBe("ok");
     expect(response.body.message).toBe("API funcionando correctamente");
-    expect(response.body.timestamp).toBeDefined();
+    expect(Number.isNaN(Date.parse(response.body.timestamp))).toBe(false);
   });
 });
