@@ -4,6 +4,8 @@ services:
 
   backend:
 
+    build: .
+
     image: pepzifoz0115/gds_evaluacion_2:latest
 
     container_name: users-api
