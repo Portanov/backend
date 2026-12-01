@@ -2,7 +2,7 @@
   "annotations": {
     "list": []
   },
-  "editable": false,
+  "editable": true,
   "panels": [
     {
       "datasource": {
@@ -143,6 +143,202 @@
       ],
       "title": "Memoria usada EC2",
       "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openobserve-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 6,
+      "targets": [
+        {
+          "expr": "sum(rate(users_api_http_requests_total{http_response_status_code=~\"4..\"}[5m]))",
+          "legendFormat": "errores 4xx/s",
+          "refId": "A"
+        }
+      ],
+      "title": "Respuestas cliente (4xx)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openobserve-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "id": 7,
+      "targets": [
+        {
+          "expr": "sum(rate(system_network_io_bytes_total{direction=\"receive\"}[5m]))",
+          "legendFormat": "recibido",
+          "refId": "A"
+        }
+      ],
+      "title": "Red EC2 recibida",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openobserve-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "id": 8,
+      "targets": [
+        {
+          "expr": "sum(rate(system_network_io_bytes_total{direction=\"transmit\"}[5m]))",
+          "legendFormat": "transmitido",
+          "refId": "A"
+        }
+      ],
+      "title": "Red EC2 transmitida",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openobserve-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "id": 9,
+      "targets": [
+        {
+          "expr": "sum(rate(system_disk_io_bytes_total{direction=\"read\"}[5m]))",
+          "legendFormat": "lectura",
+          "refId": "A"
+        }
+      ],
+      "title": "Lectura de disco EC2",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openobserve-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "id": 10,
+      "targets": [
+        {
+          "expr": "sum(rate(system_disk_io_bytes_total{direction=\"write\"}[5m]))",
+          "legendFormat": "escritura",
+          "refId": "A"
+        }
+      ],
+      "title": "Escritura de disco EC2",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openobserve-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "id": 11,
+      "targets": [
+        {
+          "expr": "100 * system_filesystem_utilization_ratio",
+          "legendFormat": "{{mountpoint}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Uso de filesystem EC2",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openobserve-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "id": 12,
+      "targets": [
+        {
+          "expr": "100 * system_memory_utilization_ratio{state=\"used\"}",
+          "legendFormat": "memoria usada",
+          "refId": "A"
+        }
+      ],
+      "title": "Porcentaje de memoria usada EC2",
+      "type": "timeseries"
     }
   ],
   "schemaVersion": 41,
@@ -155,6 +351,7 @@
     "from": "now-1h",
     "to": "now"
   },
+  "refresh": "30s",
   "title": "Users API and EC2",
   "uid": "users-api-ec2",
   "version": 1
