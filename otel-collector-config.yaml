@@ -33,14 +33,14 @@ exporters:
       authenticator: basicauth/openobserve
     headers:
       stream-name: users-api
-  otlphttp/openobserve-metrics:
-    endpoint: http://openobserve:5080/api/default
-    metrics_endpoint: http://openobserve:5080/api/default/v1/metrics_json
-    encoding: json
+  prometheusremotewrite/openobserve:
+    endpoint: http://openobserve:5080/api/default/prometheus/api/v1/write
     auth:
       authenticator: basicauth/openobserve
-    headers:
-      stream-name: users-api
+    tls:
+      insecure: true
+    resource_to_telemetry_conversion:
+      enabled: true
 
 service:
   extensions: [basicauth/openobserve]
@@ -56,4 +56,4 @@ service:
     metrics:
       receivers: [otlp, hostmetrics]
       processors: [batch]
-      exporters: [otlphttp/openobserve-metrics]
+      exporters: [prometheusremotewrite/openobserve]
