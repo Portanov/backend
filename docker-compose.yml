@@ -14,10 +14,51 @@ services:
     image: otel/opentelemetry-collector-contrib:0.120.0
     container_name: otel-collector
     restart: unless-stopped
+    environment:
+      OPENOBSERVE_ROOT_EMAIL: "${OPENOBSERVE_ROOT_EMAIL:?Add OPENOBSERVE_ROOT_EMAIL to .env}"
+      OPENOBSERVE_ROOT_PASSWORD: "${OPENOBSERVE_ROOT_PASSWORD:?Add OPENOBSERVE_ROOT_PASSWORD to .env}"
+    depends_on:
+      - openobserve
     command:
       - --config=/etc/otelcol-contrib/config.yaml
     volumes:
       - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+      - /:/hostfs:ro
     expose:
       - "4317"
       - "4318"
+
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:latest
+    container_name: openobserve
+    restart: unless-stopped
+    environment:
+      ZO_DATA_DIR: /data
+      ZO_ROOT_USER_EMAIL: "${OPENOBSERVE_ROOT_EMAIL:?Add OPENOBSERVE_ROOT_EMAIL to .env}"
+      ZO_ROOT_USER_PASSWORD: "${OPENOBSERVE_ROOT_PASSWORD:?Add OPENOBSERVE_ROOT_PASSWORD to .env}"
+    volumes:
+      - openobserve-data:/data
+    ports:
+      - "5080:5080"
+
+  grafana:
+    image: grafana/grafana:12.3.2
+    container_name: grafana
+    restart: unless-stopped
+    depends_on:
+      - openobserve
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GRAFANA_ADMIN_USER:?Add GRAFANA_ADMIN_USER to .env}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?Add GRAFANA_ADMIN_PASSWORD to .env}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      OPENOBSERVE_ROOT_EMAIL: "${OPENOBSERVE_ROOT_EMAIL:?Add OPENOBSERVE_ROOT_EMAIL to .env}"
+      OPENOBSERVE_ROOT_PASSWORD: "${OPENOBSERVE_ROOT_PASSWORD:?Add OPENOBSERVE_ROOT_PASSWORD to .env}"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3001:3000"
+
+volumes:
+  openobserve-data:
+  grafana-data:

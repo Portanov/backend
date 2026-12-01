@@ -6,20 +6,54 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 
+  hostmetrics:
+    root_path: /hostfs
+    collection_interval: 30s
+    scrapers:
+      cpu:
+      disk:
+      filesystem:
+      load:
+      memory:
+      network:
+
 processors:
   batch:
 
+extensions:
+  basicauth/openobserve:
+    client_auth:
+      username: ${env:OPENOBSERVE_ROOT_EMAIL}
+      password: ${env:OPENOBSERVE_ROOT_PASSWORD}
+
 exporters:
-  debug:
-    verbosity: basic
+  otlphttp/openobserve:
+    endpoint: http://openobserve:5080/api/default
+    auth:
+      authenticator: basicauth/openobserve
+    headers:
+      stream-name: users-api
+  otlphttp/openobserve-metrics:
+    endpoint: http://openobserve:5080/api/default
+    metrics_endpoint: http://openobserve:5080/api/default/v1/metrics_json
+    encoding: json
+    auth:
+      authenticator: basicauth/openobserve
+    headers:
+      stream-name: users-api
 
 service:
+  extensions: [basicauth/openobserve]
   pipelines:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [debug]
+      exporters: [otlphttp/openobserve]
     logs:
       receivers: [otlp]
       processors: [batch]
-      exporters: [debug]
+      exporters: [otlphttp/openobserve]
+    metrics:
+      receivers: [otlp, hostmetrics]
+      processors: [batch]
+      exporters: [otlphttp/openobserve-metrics]
