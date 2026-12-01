@@ -6,13 +6,10 @@ on:
       - main
 
 jobs:
-
   test:
-
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout Repository
         uses: actions/checkout@v4
 
@@ -37,13 +34,11 @@ jobs:
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
   docker:
-
     needs: test
 
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout Repository
         uses: actions/checkout@v4
 
@@ -69,13 +64,11 @@ jobs:
           docker push ${{ secrets.DOCKER_USERNAME }}/gds_evaluacion_2:${{ github.sha }}
 
   deploy:
-
     needs: docker
 
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout Repository
         uses: actions/checkout@v4
 
@@ -100,8 +93,10 @@ jobs:
             cd /home/ec2-user/user-management-api
 
             export DOCKER_USERNAME='${{ secrets.DOCKER_USERNAME }}'
+            test -s otel-collector-config.yaml
             docker compose config -q
             docker compose pull
             docker compose up -d --remove-orphans
+            docker compose up -d --force-recreate otel-collector
 
             docker image prune -af
