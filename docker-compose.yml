@@ -1,23 +1,12 @@
-version: "3.9"
-
 services:
-
   backend:
-
-    build: .
-
-    image: pepzifoz0115/gds_evaluacion_2:latest
-
+    image: "${DOCKER_USERNAME:-pepzifoz0115}/gds_evaluacion_2:latest"
     container_name: users-api
-
     restart: always
-
     env_file:
       - .env
-
     depends_on:
       - otel-collector
-
     ports:
       - "3000:3000"
 
