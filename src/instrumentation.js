@@ -6,6 +6,7 @@ const { OTLPMetricExporter } = require("@opentelemetry/exporter-metrics-otlp-htt
 const { OTLPTraceExporter } = require("@opentelemetry/exporter-trace-otlp-http");
 const { ExpressInstrumentation } = require("@opentelemetry/instrumentation-express");
 const { HttpInstrumentation } = require("@opentelemetry/instrumentation-http");
+const { UndiciInstrumentation } = require("@opentelemetry/instrumentation-undici");
 const { BatchLogRecordProcessor } = require("@opentelemetry/sdk-logs");
 const { PeriodicExportingMetricReader } = require("@opentelemetry/sdk-metrics");
 
@@ -13,7 +14,11 @@ const exportersEnabled = Boolean(process.env.OTEL_EXPORTER_OTLP_ENDPOINT);
 
 const sdk = new NodeSDK({
   serviceName: process.env.OTEL_SERVICE_NAME || "users-api",
-  instrumentations: [new HttpInstrumentation(), new ExpressInstrumentation()],
+  instrumentations: [
+    new HttpInstrumentation(),
+    new ExpressInstrumentation(),
+    new UndiciInstrumentation(),
+  ],
   ...(exportersEnabled
     ? {
         traceExporter: new OTLPTraceExporter(),

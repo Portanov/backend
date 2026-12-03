@@ -45,6 +45,7 @@ describe("Logs API", () => {
         expect.objectContaining({
           method: "GET",
           path: "/api/health",
+          route: "/api/health/",
           statusCode: 200,
         }),
       ]),

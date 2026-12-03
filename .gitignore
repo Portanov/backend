@@ -1,4 +1,6 @@
 node_modules
 .env
-OBSERVABILITY.md
-GUIA_METRICAS_OPENOBSERVE_GRAFANA.md
+__pycache__/
+.pytest_cache/
+*.py[cod]
+reporte-evaluacion.md

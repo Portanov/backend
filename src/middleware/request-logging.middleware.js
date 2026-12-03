@@ -30,6 +30,7 @@ module.exports = (req, res, next) => {
       timestamp: new Date().toISOString(),
       method: req.method,
       path,
+      route,
       statusCode: res.statusCode,
       durationMs: Math.round(durationMs * 100) / 100,
     });

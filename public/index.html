@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Usuarios | Portanov</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Portanov, inicio">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>Portanov<span class="brand-light"> / Usuarios</span></span>
+      </a>
+      <span class="topbar-label">Panel de administración</span>
+    </header>
+
+    <main class="page">
+      <section class="intro">
+        <p class="eyebrow">GESTIÓN DE CUENTAS</p>
+        <h1>Personas y accesos,<br><span>en un solo lugar.</span></h1>
+        <p class="intro-copy">Inicia sesión para consultar y administrar las cuentas registradas.</p>
+      </section>
+
+      <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
+
+      <section class="auth-grid" id="auth-view" aria-label="Acceso">
+        <article class="card">
+          <div class="card-heading">
+            <span class="step">01</span>
+            <div>
+              <p class="eyebrow">YA TIENES CUENTA</p>
+              <h2>Iniciar sesión</h2>
+            </div>
+          </div>
+          <form id="login-form">
+            <label for="login-email">Correo electrónico</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required>
+            <label for="login-password">Contraseña</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <button class="button button-primary" type="submit" data-testid="login-submit">Entrar</button>
+          </form>
+        </article>
+
+        <article class="card card-accent">
+          <div class="card-heading">
+            <span class="step">02</span>
+            <div>
+              <p class="eyebrow">NUEVO EN EL SISTEMA</p>
+              <h2>Crear cuenta</h2>
+            </div>
+          </div>
+          <form id="register-form">
+            <label for="register-name">Nombre</label>
+            <input id="register-name" name="name" autocomplete="given-name" required>
+            <label for="register-lastname">Apellido</label>
+            <input id="register-lastname" name="lastname" autocomplete="family-name" required>
+            <label for="register-email">Correo electrónico</label>
+            <input id="register-email" name="email" type="email" autocomplete="email" required>
+            <label for="register-password">Contraseña</label>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <button class="button button-secondary" type="submit" data-testid="register-submit">Registrarme</button>
+          </form>
+        </article>
+      </section>
+
+      <section class="workspace" id="workspace" aria-labelledby="users-heading" hidden>
+        <div class="workspace-heading">
+          <div>
+            <p class="eyebrow">DIRECTORIO</p>
+            <h2 id="users-heading">Usuarios registrados</h2>
+            <p class="intro-copy">Actualiza los datos o elimina una cuenta del directorio.</p>
+          </div>
+          <button class="button button-quiet" id="logout-button" type="button">Cerrar sesión</button>
+        </div>
+        <div class="user-list" id="user-list" aria-live="polite"></div>
+      </section>
+
+      <footer class="footer">
+        <span>Portanov · Administración de usuarios</span>
+        <span class="footer-dot" aria-hidden="true"></span>
+        <span>Conexión protegida por token</span>
+      </footer>
+    </main>
+  </body>
+</html>
