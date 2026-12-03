@@ -51,12 +51,14 @@ def main():
     )
 
     try:
-        with urlopen(request, timeout=20) as response:
+        with urlopen(request, timeout=60) as response:
             result = json.loads(response.read())
     except HTTPError as error:
         raise RuntimeError(f"OpenObserve rejected the {event_type} event (HTTP {error.code}).") from error
     except URLError as error:
         raise RuntimeError(f"Could not send the {event_type} event to OpenObserve: {error.reason}") from error
+    except TimeoutError as error:
+        raise RuntimeError(f"OpenObserve request for the {event_type} event timed out.") from error
 
     stream_status = result.get("status", [])
     if result.get("code") != 200 or not stream_status:

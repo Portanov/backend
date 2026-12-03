@@ -70,6 +70,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_WORKFLOW: ${{ github.workflow }}
         run: python scripts/report_ci_event.py test
+        continue-on-error: true
 
   docker:
     needs: test
@@ -155,3 +156,4 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_WORKFLOW: ${{ github.workflow }}
         run: python scripts/report_ci_event.py deployment
+        continue-on-error: true
