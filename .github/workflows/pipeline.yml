@@ -57,6 +57,7 @@ jobs:
 
       - name: Report test result to OpenObserve
         if: always()
+        timeout-minutes: 2
         env:
           OPENOBSERVE_URL: ${{ secrets.OPENOBSERVE_URL }}
           OPENOBSERVE_ROOT_EMAIL: ${{ secrets.OPENOBSERVE_ROOT_EMAIL }}
@@ -106,6 +107,7 @@ jobs:
     needs: docker
 
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout Repository
@@ -120,6 +122,8 @@ jobs:
           source: "docker-compose.yml,otel-collector-config.yaml"
           target: /home/ec2-user/user-management-api/
           overwrite: true
+          timeout: 60s
+          command_timeout: 3m
 
       - name: Deploy to EC2
         uses: appleboy/ssh-action@v1.0.3
@@ -127,22 +131,35 @@ jobs:
           host: ${{ secrets.EC2_HOSTNAME }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          command_timeout: 30m
+          timeout: 60s
+          command_timeout: 12m
+          script_stop: true
 
           script: |
             cd /home/ec2-user/user-management-api
 
+            # Una instancia pequeña sin swap se queda sin memoria al descargar imágenes.
+            if [ "$(swapon --show --noheadings | wc -l)" -eq 0 ]; then
+              sudo fallocate -l 2G /swapfile
+              sudo chmod 600 /swapfile
+              sudo mkswap /swapfile
+              sudo swapon /swapfile
+              grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+            fi
+
             export DOCKER_USERNAME='${{ secrets.DOCKER_USERNAME }}'
             test -s otel-collector-config.yaml
             docker compose config -q
-            docker compose pull
-            docker compose up -d --remove-orphans
-            docker compose up -d --force-recreate backend otel-collector
+            docker compose pull backend
+            docker compose up -d --remove-orphans --wait --wait-timeout 240
+            docker compose restart otel-collector
 
-            docker image prune -af
+            curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-connrefused http://127.0.0.1:3000/api/health
+            docker image prune -f
 
       - name: Report deployment result to OpenObserve
         if: always()
+        timeout-minutes: 2
         env:
           OPENOBSERVE_URL: ${{ secrets.OPENOBSERVE_URL }}
           OPENOBSERVE_ROOT_EMAIL: ${{ secrets.OPENOBSERVE_ROOT_EMAIL }}

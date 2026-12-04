@@ -8,7 +8,7 @@ receivers:
 
   hostmetrics:
     root_path: /hostfs
-    collection_interval: 30s
+    collection_interval: 60s
     scrapers:
       cpu:
         metrics:
@@ -16,6 +16,12 @@ receivers:
             enabled: true
       disk:
       filesystem:
+        exclude_fs_types:
+          match_type: strict
+          fs_types: [autofs, binfmt_misc, bpf, cgroup2, configfs, debugfs, devpts, devtmpfs, fusectl, hugetlbfs, mqueue, nsfs, overlay, proc, procfs, pstore, rpc_pipefs, securityfs, selinuxfs, squashfs, sysfs, tracefs]
+        exclude_mount_points:
+          match_type: regexp
+          mount_points: ["(/hostfs)?/var/lib/docker/.*", "(/hostfs)?/run/.*", "(/hostfs)?/proc/.*", "(/hostfs)?/sys/.*"]
         metrics:
           system.filesystem.utilization:
             enabled: true
@@ -27,6 +33,10 @@ receivers:
       network:
 
 processors:
+  memory_limiter:
+    check_interval: 5s
+    limit_mib: 200
+    spike_limit_mib: 50
   batch:
 
 extensions:
@@ -56,13 +66,13 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [batch]
+      processors: [memory_limiter, batch]
       exporters: [otlphttp/openobserve]
     logs:
       receivers: [otlp]
-      processors: [batch]
+      processors: [memory_limiter, batch]
       exporters: [otlphttp/openobserve]
     metrics:
       receivers: [otlp, hostmetrics]
-      processors: [batch]
+      processors: [memory_limiter, batch]
       exporters: [prometheusremotewrite/openobserve]

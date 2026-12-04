@@ -15,6 +15,8 @@ function setAuthenticated(authenticated) {
   workspace.hidden = !authenticated;
 }
 
+const REQUEST_TIMEOUT_MS = 30000;
+
 async function request(path, options = {}) {
   const headers = { "Content-Type": "application/json" };
   const token = sessionStorage.getItem(tokenKey);
@@ -23,17 +25,37 @@ async function request(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(path, {
-    ...options,
-    headers: { ...headers, ...options.headers },
-  });
-  const body = await response.json();
+  let response;
+  try {
+    response = await fetch(path, {
+      ...options,
+      headers: { ...headers, ...options.headers },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (error) {
+    if (error.name === "TimeoutError") {
+      throw new Error("El servidor tardó demasiado en responder. Inténtalo de nuevo.");
+    }
+    throw new Error("No se pudo conectar con el servidor.");
+  }
+
+  const body = await response.json().catch(() => ({}));
 
   if (!response.ok) {
     throw new Error(body.message || `La solicitud falló (${response.status}).`);
   }
 
   return body;
+}
+
+async function withPendingButton(form, action) {
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true;
+  try {
+    await action();
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function createButton(label, className, testId, onClick) {
@@ -155,36 +177,41 @@ document.querySelector("#register-form").addEventListener("submit", async (event
   const form = event.currentTarget;
   const formData = new FormData(form);
 
-  try {
-    await request("/api/auth/register", {
-      method: "POST",
-      body: JSON.stringify(Object.fromEntries(formData.entries())),
-    });
-    form.reset();
-    showNotice("Cuenta creada. Inicia sesión con tu correo y contraseña.");
-  } catch (error) {
-    showNotice(error.message, "error");
-  }
+  await withPendingButton(form, async () => {
+    try {
+      await request("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(Object.fromEntries(formData.entries())),
+      });
+      form.reset();
+      showNotice("Cuenta creada. Inicia sesión con tu correo y contraseña.");
+    } catch (error) {
+      showNotice(error.message, "error");
+    }
+  });
 });
 
 document.querySelector("#login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const formData = new FormData(event.currentTarget);
+  const form = event.currentTarget;
+  const formData = new FormData(form);
 
-  try {
-    const result = await request("/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify(Object.fromEntries(formData.entries())),
-    });
-    sessionStorage.setItem(tokenKey, result.token);
-    setAuthenticated(true);
-    await loadUsers();
-    showNotice("Sesión iniciada correctamente.");
-  } catch (error) {
-    sessionStorage.removeItem(tokenKey);
-    setAuthenticated(false);
-    showNotice(error.message, "error");
-  }
+  await withPendingButton(form, async () => {
+    try {
+      const result = await request("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify(Object.fromEntries(formData.entries())),
+      });
+      sessionStorage.setItem(tokenKey, result.token);
+      setAuthenticated(true);
+      await loadUsers();
+      showNotice("Sesión iniciada correctamente.");
+    } catch (error) {
+      sessionStorage.removeItem(tokenKey);
+      setAuthenticated(false);
+      showNotice(error.message, "error");
+    }
+  });
 });
 
 document.querySelector("#logout-button").addEventListener("click", () => {

@@ -51,7 +51,7 @@ def main():
     )
 
     try:
-        with urlopen(request, timeout=60) as response:
+        with urlopen(request, timeout=20) as response:
             result = json.loads(response.read())
     except HTTPError as error:
         raise RuntimeError(f"OpenObserve rejected the {event_type} event (HTTP {error.code}).") from error

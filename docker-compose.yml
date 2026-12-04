@@ -11,10 +11,19 @@ services:
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://otel-collector:4318/v1/metrics
       OTEL_METRIC_EXPORT_INTERVAL: "10000"
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=192
     depends_on:
       - otel-collector
     ports:
       - "3000:3000"
+    mem_limit: 320m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
 
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.120.0
@@ -33,6 +42,7 @@ services:
     expose:
       - "4317"
       - "4318"
+    mem_limit: 256m
 
   openobserve:
     image: public.ecr.aws/zinclabs/openobserve:latest
@@ -46,6 +56,7 @@ services:
       - openobserve-data:/data
     ports:
       - "5080:5080"
+    mem_limit: 640m
 
 volumes:
   openobserve-data:
